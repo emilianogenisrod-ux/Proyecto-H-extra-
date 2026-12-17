@@ -1,0 +1,138 @@
+{% extends "base_panel.html" %}
+
+{% block contenido %}
+  {% if seccion == 'inicio' %}
+  <div class="stats-grid">
+    <article class="stat-card"><div class="stat-card__value">{{ proximas|length }}</div><div class="stat-card__label">Próximas</div></article>
+    <article class="stat-card"><div class="stat-card__value">{{ historial|length }}</div><div class="stat-card__label">En historial</div></article>
+  </div>
+  <div class="surface">
+    <header class="surface__head"><h2>Próximas citas</h2></header>
+    <div class="surface__body">
+      {% if proximas %}
+      <table>
+        <thead><tr><th>Fecha</th><th>Paciente</th><th>Pago</th><th>Receta</th></tr></thead>
+        <tbody>
+        {% for c in proximas[:10] %}
+          <tr>
+            <td>{{ formatear_fecha(c.inicio) }}</td>
+            <td>{{ c.paciente.nombre_completo if c.paciente else '—' }}</td>
+            <td>{{ etiqueta(c.pago.estado.value) if c.pago else '—' }}</td>
+            <td>
+              <a class="btn btn-sm btn-ghost" href="/app/receta/{{ c.id }}">
+                {{ 'Ver / Editar' if c.receta else 'Emitir receta' }}
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">No hay citas próximas</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion == 'horarios' %}
+  <div class="surface">
+    <header class="surface__head"><h2>Mi horario semanal</h2></header>
+    <div class="surface__body">
+      {% if bloques %}
+      <table>
+        <thead><tr><th>Día</th><th>Inicio</th><th>Fin</th></tr></thead>
+        <tbody>
+        {% for b in bloques %}
+          <tr>
+            <td>{{ dias_semana[b.dia_semana] }}</td>
+            <td>{{ (b.hora_inicio|string)[:5] }}</td>
+            <td>{{ (b.hora_fin|string)[:5] }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">Sin turnos asignados (el admin los configura)</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion == 'citas' %}
+  <div class="surface">
+    <header class="surface__head"><h2>Próximas</h2></header>
+    <div class="surface__body">
+      {% if proximas %}
+      <table>
+        <thead><tr><th>Fecha</th><th>Paciente</th><th>Pago</th><th>Acciones</th></tr></thead>
+        <tbody>
+        {% for c in proximas %}
+          <tr>
+            <td>{{ formatear_fecha(c.inicio) }}</td>
+            <td>{{ c.paciente.nombre_completo if c.paciente else '—' }}</td>
+            <td>{{ etiqueta(c.pago.estado.value) if c.pago else '—' }}</td>
+            <td class="actions">
+              <div class="actions-group actions-group--start">
+                <form method="post" action="/app/doctor/citas/resultado">
+                  <input type="hidden" name="cita_id" value="{{ c.id }}">
+                  <input type="hidden" name="resultado" value="completed">
+                  <button class="btn btn-sm btn-primary" type="submit">Realizada</button>
+                </form>
+                <form method="post" action="/app/doctor/citas/resultado">
+                  <input type="hidden" name="cita_id" value="{{ c.id }}">
+                  <input type="hidden" name="resultado" value="patient_late">
+                  <button class="btn btn-sm btn-ghost" type="submit">Paciente tarde</button>
+                </form>
+                <form method="post" action="/app/doctor/citas/resultado">
+                  <input type="hidden" name="cita_id" value="{{ c.id }}">
+                  <input type="hidden" name="resultado" value="doctor_absent">
+                  <button class="btn btn-sm btn-ghost" type="submit">No pude atender</button>
+                </form>
+                <a class="btn btn-sm btn-ghost" href="/app/receta/{{ c.id }}">
+                  {{ 'Ver receta' if c.receta else 'Emitir receta' }}
+                </a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">No hay citas próximas</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="surface">
+    <header class="surface__head"><h2>Historial</h2></header>
+    <div class="surface__body">
+      {% if historial %}
+      <table>
+        <thead><tr><th>Fecha</th><th>Paciente</th><th>Estado</th><th>Pago</th><th>Receta</th></tr></thead>
+        <tbody>
+        {% for c in historial[:30] %}
+          <tr>
+            <td>{{ formatear_fecha(c.inicio) }}</td>
+            <td>{{ c.paciente.nombre_completo if c.paciente else '—' }}</td>
+            <td>{{ etiqueta(c.estado.value) }}</td>
+            <td>{{ etiqueta(c.pago.estado.value) if c.pago else '—' }}</td>
+            <td>
+              {% if c.receta %}
+                <a class="btn btn-sm btn-primary" href="/app/receta/{{ c.id }}">Ver / Editar</a>
+              {% elif c.estado.value != 'cancelled' %}
+                <a class="btn btn-sm btn-ghost" href="/app/receta/{{ c.id }}">Emitir receta</a>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">Sin historial</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+{% endblock %}

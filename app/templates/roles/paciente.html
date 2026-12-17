@@ -1,0 +1,261 @@
+{% extends "base_panel.html" %}
+
+{% block contenido %}
+  {% if seccion == 'inicio' %}
+  <div class="stats-grid">
+    <article class="stat-card"><div class="stat-card__value">{{ proximas|length }}</div><div class="stat-card__label">Citas próximas</div></article>
+    <article class="stat-card"><div class="stat-card__value">{{ historial|length }}</div><div class="stat-card__label">Historial</div></article>
+  </div>
+  <div class="surface">
+    <header class="surface__head"><h2>Tu próxima cita</h2></header>
+    <div class="surface__body">
+      {% if cita_activa %}
+      <p><strong>{{ formatear_fecha(cita_activa.inicio) }}</strong> con
+        {{ cita_activa.doctor.nombre_completo if cita_activa.doctor else '—' }}
+        ({{ etiqueta(cita_activa.pago.estado.value) if cita_activa.pago else '—' }})</p>
+      {% else %}
+      <p class="empty">No tienes cita próxima. <a href="/app/patient?seccion=agendar">Agendar</a></p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion == 'agendar' %}
+  <div class="surface">
+    <header class="surface__head"><h2>Agendar cita</h2></header>
+    <div class="surface__body">
+      {% if cita_activa %}
+      <p class="empty">Ya tienes una cita próxima. Solo se permite una a la vez.
+        Ve a <a href="/app/patient?seccion=citas">Mis citas</a>.</p>
+      {% else %}
+      <form method="get" class="filters" action="/app/patient">
+        <input type="hidden" name="seccion" value="agendar">
+        <label>Especialidad
+          <select name="especialidad">
+            <option value="">Todas</option>
+            {% for e in especialidades %}
+            <option value="{{ e }}" {% if especialidad == e %}selected{% endif %}>{{ e }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Doctor
+          <select name="doctor_id" required>
+            <option value="">Elige doctor</option>
+            {% for d in doctores %}
+            <option value="{{ d.id }}" {% if doctor_id == d.id %}selected{% endif %}>
+              {{ d.nombre_completo }} — {{ d.especialidad }}
+            </option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Fecha <input type="date" name="dia" value="{{ dia_agenda }}" min="{{ hoy }}" required></label>
+        <button class="btn btn-primary" type="submit">Ver horarios</button>
+      </form>
+
+      {% if doctor_id and slots %}
+      <form method="post" action="/app/patient/citas/crear" class="form-grid" style="margin-top:1rem;">
+        <input type="hidden" name="doctor_id" value="{{ doctor_id }}">
+        <label>Horario
+          <select name="inicio" required>
+            {% for s in slots %}
+            <option value="{{ s[0].isoformat() }}">{{ formatear_hora(s[0]) }} – {{ formatear_hora(s[1]) }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Notas <input name="notas"></label>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Confirmar</button></div>
+      </form>
+      {% elif doctor_id %}
+      <p class="empty">No hay horarios libres ese día.</p>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion == 'citas' %}
+  <div class="surface">
+    <header class="surface__head"><h2>Próximas</h2></header>
+    <div class="surface__body">
+      {% if proximas %}
+      <table>
+        <thead><tr><th>Fecha</th><th>Doctor</th><th>Pago</th><th>Acciones</th></tr></thead>
+        <tbody>
+        {% for c in proximas %}
+          <tr>
+            <td>{{ formatear_fecha(c.inicio) }}</td>
+            <td>{{ c.doctor.nombre_completo if c.doctor else '—' }}</td>
+            <td>{{ etiqueta(c.pago.estado.value) if c.pago else '—' }}</td>
+            <td class="actions">
+              <div class="actions-group actions-group--start">
+                <form method="post" action="/app/patient/citas/resultado">
+                  <input type="hidden" name="cita_id" value="{{ c.id }}">
+                  <input type="hidden" name="resultado" value="completed">
+                  <button class="btn btn-sm btn-primary" type="submit">Sí se hizo</button>
+                </form>
+                <form method="post" action="/app/patient/citas/resultado">
+                  <input type="hidden" name="cita_id" value="{{ c.id }}">
+                  <input type="hidden" name="resultado" value="patient_late">
+                  <button class="btn btn-sm btn-ghost" type="submit">Llegué tarde</button>
+                </form>
+                <form method="post" action="/app/patient/citas/resultado">
+                  <input type="hidden" name="cita_id" value="{{ c.id }}">
+                  <input type="hidden" name="resultado" value="doctor_absent">
+                  <button class="btn btn-sm btn-ghost" type="submit">Doctor no llegó</button>
+                </form>
+                {% if c.receta %}
+                <a class="btn btn-sm btn-ghost" href="/app/receta/{{ c.id }}">Ver receta</a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">No hay citas próximas</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% set para_reagendar = [] %}
+  {% for c in historial %}
+    {% if c.estado.value in ['no_show', 'doctor_absent'] %}
+      {% if para_reagendar.append(c) %}{% endif %}
+    {% endif %}
+  {% endfor %}
+
+  {% if para_reagendar %}
+  <div class="surface">
+    <header class="surface__head"><h2>Puedes reagendar</h2></header>
+    <div class="surface__body">
+      <table>
+        <thead><tr><th>Fecha original</th><th>Doctor</th><th>Motivo</th><th></th></tr></thead>
+        <tbody>
+        {% for c in para_reagendar %}
+          <tr>
+            <td>{{ formatear_fecha(c.inicio) }}</td>
+            <td>{{ c.doctor.nombre_completo if c.doctor else '—' }}</td>
+            <td>{{ etiqueta(c.estado.value) }}</td>
+            <td><a class="btn btn-sm btn-primary" href="/app/patient?seccion=citas&reprog={{ c.id }}&doctor_id={{ c.doctor_id }}&dia={{ hoy }}">Reagendar</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if cita_reprog %}
+  <div class="surface">
+    <header class="surface__head"><h2>Reprogramar cita #{{ cita_reprog.id }}</h2></header>
+    <div class="surface__body">
+      <form method="get" class="filters" action="/app/patient">
+        <input type="hidden" name="seccion" value="citas">
+        <input type="hidden" name="reprog" value="{{ cita_reprog.id }}">
+        <label>Doctor
+          <select name="doctor_id">
+            {% for d in doctores %}
+              {% if not cita_reprog.doctor or d.especialidad == cita_reprog.doctor.especialidad %}
+              <option value="{{ d.id }}" {% if (doctor_id or cita_reprog.doctor_id) == d.id %}selected{% endif %}>
+                {{ d.nombre_completo }}
+              </option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </label>
+        <label>Fecha <input type="date" name="dia" value="{{ dia_agenda }}" min="{{ hoy }}"></label>
+        <button class="btn btn-primary" type="submit">Ver horarios</button>
+      </form>
+      {% if slots_reprog %}
+      <form method="post" action="/app/patient/citas/reprogramar" class="form-grid" style="margin-top:1rem;">
+        <input type="hidden" name="cita_id" value="{{ cita_reprog.id }}">
+        <input type="hidden" name="doctor_id" value="{{ doctor_id or cita_reprog.doctor_id }}">
+        <label>Nuevo horario
+          <select name="inicio" required>
+            {% for s in slots_reprog %}
+            <option value="{{ s[0].isoformat() }}">{{ formatear_hora(s[0]) }} – {{ formatear_hora(s[1]) }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Guardar</button></div>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="surface">
+    <header class="surface__head"><h2>Historial</h2></header>
+    <div class="surface__body">
+      {% if historial %}
+      <table>
+        <thead><tr><th>Fecha</th><th>Doctor</th><th>Estado</th><th>Pago</th><th>Receta</th></tr></thead>
+        <tbody>
+        {% for c in historial[:30] %}
+          <tr>
+            <td>{{ formatear_fecha(c.inicio) }}</td>
+            <td>{{ c.doctor.nombre_completo if c.doctor else '—' }}</td>
+            <td>{{ etiqueta(c.estado.value) }}</td>
+            <td>{{ etiqueta(c.pago.estado.value) if c.pago else '—' }}</td>
+            <td>
+              {% if c.receta %}
+                <a class="btn btn-sm btn-primary" href="/app/receta/{{ c.id }}">Ver receta</a>
+              {% else %}
+                <small>Sin receta</small>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">Sin historial</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion == 'pagos' %}
+  <div class="surface">
+    <header class="surface__head"><h2>Mis pagos</h2></header>
+    <div class="surface__body">
+      {% if pagos %}
+      <table>
+        <thead><tr><th>Cita</th><th>Monto</th><th>Estado</th></tr></thead>
+        <tbody>
+        {% for p in pagos %}
+          <tr>
+            <td>{% if p.cita %}{{ formatear_fecha(p.cita.inicio) }}{% else %}#{{ p.cita_id }}{% endif %}</td>
+            <td>${{ '%.2f'|format(p.monto) }}</td>
+            <td>{{ etiqueta(p.estado.value) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">Sin pagos</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion == 'perfil' %}
+  <div class="surface">
+    <header class="surface__head"><h2>Mi perfil</h2></header>
+    <div class="surface__body">
+      {% if paciente %}
+      <dl class="schedule-doctor-card">
+        <div><dt>Nombre</dt><dd>{{ paciente.nombre_completo }}</dd></div>
+        <div><dt>Documento</dt><dd>{{ paciente.documento }}</dd></div>
+        <div><dt>Sexo</dt><dd>{{ 'Mujer' if paciente.sexo == 'F' else 'Hombre' if paciente.sexo == 'M' else '—' }}</dd></div>
+        <div><dt>Teléfono</dt><dd>{{ paciente.telefono or '—' }}</dd></div>
+        <div><dt>Correo</dt><dd>{{ paciente.correo or user.email }}</dd></div>
+      </dl>
+      {% else %}
+      <p class="empty">No hay ficha de paciente vinculada</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends "base_panel.html" %}
+
+{% block contenido %}
+  <article class="surface prescription-sheet">
+    <header class="surface__head prescription-sheet__head">
+      <div>
+        <p class="prescription-sheet__kicker">Proyecto H · Unidad Hospitalaria</p>
+        <h2>Hoja de Receta Médica</h2>
+      </div>
+      <div class="prescription-sheet__meta">
+        <span class="prescription-badge">Folio REC-{{ '%04d'|format(cita.id) }}</span>
+        {% if receta %}
+        <button type="button" class="btn btn-sm btn-primary no-print" onclick="window.print()">
+          Imprimir receta
+        </button>
+        {% endif %}
+      </div>
+    </header>
+
+    <div class="surface__body">
+      <div class="prescription-parties">
+        <div class="prescription-party">
+          <h3>Médico tratante</h3>
+          <p><strong>{{ cita.doctor.nombre_completo if cita.doctor else '—' }}</strong></p>
+          <p>Especialidad: {{ cita.doctor.especialidad if cita.doctor else '—' }}</p>
+          <p>Correo: {{ cita.doctor.correo or 'Institucional' }}</p>
+        </div>
+        <div class="prescription-party">
+          <h3>Datos del paciente</h3>
+          <p><strong>{{ cita.paciente.nombre_completo if cita.paciente else '—' }}</strong></p>
+          <p>Documento: {{ cita.paciente.documento if cita.paciente else '—' }}</p>
+          <p>
+            Sexo:
+            {% if cita.paciente and cita.paciente.sexo == 'F' %}Mujer
+            {% elif cita.paciente and cita.paciente.sexo == 'M' %}Hombre
+            {% else %}—{% endif %}
+          </p>
+        </div>
+        <div class="prescription-party">
+          <h3>Datos de la consulta</h3>
+          <p>Fecha: <strong>{{ formatear_fecha(cita.inicio) }}</strong></p>
+          <p>Estado cita: {{ etiqueta(cita.estado.value) }}</p>
+          <p>Pago: {{ etiqueta(cita.pago.estado.value) if cita.pago else '—' }}</p>
+        </div>
+      </div>
+
+      {% if receta %}
+      <div class="prescription-sections">
+        <section class="prescription-block">
+          <h3>Diagnóstico clínico</h3>
+          <p class="prescription-text">{{ receta.diagnostico }}</p>
+        </section>
+
+        <section class="prescription-block">
+          <h3>Medicamentos y dosificación (Rx)</h3>
+          <p class="prescription-text">{{ receta.medicamentos }}</p>
+        </section>
+
+        {% if receta.indicaciones %}
+        <section class="prescription-block">
+          <h3>Indicaciones y cuidados adicionales</h3>
+          <p class="prescription-text">{{ receta.indicaciones }}</p>
+        </section>
+        {% endif %}
+      </div>
+
+      <footer class="prescription-footer">
+        <div>
+          <small>Emitida: {{ formatear_fecha(receta.created_at) }}</small>
+          {% if receta.updated_at and receta.updated_at != receta.created_at %}
+          <small> · Actualizada: {{ formatear_fecha(receta.updated_at) }}</small>
+          {% endif %}
+        </div>
+        <div class="prescription-signature">
+          <span class="prescription-signature__line"></span>
+          <small>{{ cita.doctor.nombre_completo if cita.doctor else 'Médico tratante' }}</small>
+        </div>
+      </footer>
+      {% else %}
+      <p class="empty">
+        Aún no se ha emitido una receta médica para esta cita.
+        {% if cita.estado.value == 'cancelled' %}
+          (Esta cita fue cancelada).
+        {% endif %}
+      </p>
+      {% endif %}
+    </div>
+  </article>
+
+  {% if puede_editar %}
+  <section class="surface no-print">
+    <header class="surface__head">
+      <h2>{{ 'Editar receta médica' if receta else 'Emitir receta médica' }}</h2>
+    </header>
+    <div class="surface__body">
+      <form method="post" action="/app/receta/{{ cita.id }}" class="prescription-form">
+        <label>
+          Diagnóstico clínico
+          <input
+            type="text"
+            name="diagnostico"
+            maxlength="400"
+            required
+            placeholder="Ej. Faringitis aguda bacteriana"
+            value="{{ receta.diagnostico if receta else '' }}"
+          >
+        </label>
+
+        <label>
+          Medicamentos y dosis (uno por línea)
+          <textarea
+            name="medicamentos"
+            rows="4"
+            maxlength="800"
+            required
+            placeholder="Ej. Amoxicilina 500 mg — 1 cápsula cada 8 horas por 7 días&#10;Paracetamol 500 mg — 1 tableta cada 8 horas en caso de fiebre"
+          >{{ receta.medicamentos if receta else '' }}</textarea>
+        </label>
+
+        <label>
+          Indicaciones adicionales (opcional)
+          <textarea
+            name="indicaciones"
+            rows="3"
+            maxlength="800"
+            placeholder="Ej. Abundantes líquidos, reposo relativo por 48 horas y acudir a urgencias si persiste fiebre."
+          >{{ receta.indicaciones if receta and receta.indicaciones else '' }}</textarea>
+        </label>
+
+        {% if cita.estado.value == 'scheduled' %}
+        <label class="checkbox-label">
+          <input type="checkbox" name="marcar_realizada" value="si" checked>
+          Marcar también la consulta como Realizada al guardar
+        </label>
+        {% endif %}
+
+        <div class="form-actions" style="justify-content: flex-end; padding-top: 0.35rem;">
+          <a class="btn btn-ghost" href="{{ url_volver }}">Volver a citas</a>
+          <button class="btn btn-primary" type="submit">
+            {{ 'Actualizar receta' if receta else 'Guardar receta' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}

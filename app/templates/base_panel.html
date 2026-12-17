@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/master.css">
+  <link rel="stylesheet" href="/static/css/styles.css">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <div class="atmosphere no-print" aria-hidden="true"></div>
+
+  <div class="utility-bar no-print">
+    <div class="container utility-bar__inner">
+      <span class="utility-bar__item">{{ barra_superior | default('Gestor de Citas Hospitalarias') }}</span>
+      <div class="utility-bar__links">{% include "partials/profile_menu.html" %}</div>
+    </div>
+  </div>
+
+  <header class="site-header no-print">
+    <div class="container site-header__inner">
+      <a class="brand" href="{{ ruta_marca | default('/app') }}">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__text">
+          <span class="brand__name">Proyecto H</span>
+          <span class="brand__tag">{{ rol_etiqueta | default('Sistema') }}</span>
+        </span>
+      </a>
+      {% if secciones %}
+      <nav class="primary-nav" aria-label="Principal">
+        <ul class="primary-nav__list">
+          {% for key, nombre in secciones.items() %}
+          <li>
+            <a class="nav-link {% if seccion == key %}active{% endif %}"
+               href="{{ ruta_base }}?seccion={{ key }}">{{ nombre }}</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </nav>
+      {% elif url_volver %}
+      <nav class="primary-nav" aria-label="Secundaria">
+        <a class="btn btn-sm btn-ghost" href="{{ url_volver }}">← Volver a mi panel</a>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="page-hero no-print">
+    <div class="container page-hero__inner">
+      <p class="page-hero__eyebrow">{{ hero_eyebrow | default('Gestión hospitalaria') }}</p>
+      <h1 class="page-hero__title">{{ hero_titulo }}</h1>
+      <p class="page-hero__lead">{{ hero_subtitulo }}</p>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="container layout__grid {% if not secciones %}layout__grid--single{% endif %}">
+      {% if secciones %}
+      <aside class="sidebar no-print">
+        <p class="sidebar__label">{{ sidebar_titulo | default(rol_etiqueta) }}</p>
+        <ul class="sidebar__nav">
+          {% for key, nombre in secciones.items() %}
+          <li>
+            <a class="sidebar-link {% if seccion == key %}active{% endif %}"
+               href="{{ ruta_base }}?seccion={{ key }}">{{ nombre }}</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </aside>
+      {% endif %}
+
+      <main class="content">
+        {% if aviso %}
+        <p class="toast no-print {{ 'error' if aviso.tipo == 'error' else 'success' }}"
+           style="position:relative;opacity:1;transform:none;margin-bottom:1rem;">
+          {{ aviso.texto }}
+        </p>
+        {% endif %}
+
+        {% block contenido %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer no-print">
+    <div class="container site-footer__base">
+      <span>Proyecto H · Gestor de Citas Hospitalarias</span>
+    </div>
+  </footer>
+  <script src="/static/js/profile-menu.js"></script>
+</body>
+</html>

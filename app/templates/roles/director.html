@@ -1,0 +1,161 @@
+{% extends "base_panel.html" %}
+
+{% block contenido %}
+  {% if seccion == 'inicio' %}
+  <div class="stats-grid">
+    <article class="stat-card"><div class="stat-card__value">{{ n_doctores }}</div><div class="stat-card__label">Doctores activos</div></article>
+    <article class="stat-card"><div class="stat-card__value">{{ n_pacientes }}</div><div class="stat-card__label">Pacientes</div></article>
+    <article class="stat-card"><div class="stat-card__value">{{ n_hoy }}</div><div class="stat-card__label">Citas hoy</div></article>
+    <article class="stat-card accent"><div class="stat-card__value">{{ n_pagos_pendientes }}</div><div class="stat-card__label">Pagos pendientes</div></article>
+  </div>
+  <div class="surface">
+    <header class="surface__head"><h2>Próximas citas</h2></header>
+    <div class="surface__body">
+      {% if proximas %}
+      <table>
+        <thead><tr><th>Fecha</th><th>Doctor</th><th>Paciente</th><th>Pago</th></tr></thead>
+        <tbody>
+        {% for c in proximas[:15] %}
+          <tr>
+            <td>{{ formatear_fecha(c.inicio) }}</td>
+            <td>{{ c.doctor.nombre_completo if c.doctor else '—' }}</td>
+            <td>{{ c.paciente.nombre_completo if c.paciente else '—' }}</td>
+            <td>{{ etiqueta(c.pago.estado.value) if c.pago else '—' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">No hay citas próximas</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion == 'citas' %}
+  <div class="surface">
+    <header class="surface__head"><h2>Próximas</h2></header>
+    <div class="surface__body">
+      {% if proximas %}
+      <table>
+        <thead><tr><th>Fecha</th><th>Doctor</th><th>Paciente</th><th>Estado</th><th>Pago</th></tr></thead>
+        <tbody>
+        {% for c in proximas %}
+          <tr>
+            <td>{{ formatear_fecha(c.inicio) }}</td>
+            <td>{{ c.doctor.nombre_completo if c.doctor else '—' }}</td>
+            <td>{{ c.paciente.nombre_completo if c.paciente else '—' }}</td>
+            <td>{{ etiqueta(c.estado.value) }}</td>
+            <td>{{ etiqueta(c.pago.estado.value) if c.pago else '—' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">Sin citas próximas</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="surface">
+    <header class="surface__head"><h2>Historial reciente</h2></header>
+    <div class="surface__body">
+      {% if historial %}
+      <table>
+        <thead><tr><th>Fecha</th><th>Doctor</th><th>Paciente</th><th>Estado</th><th>Receta</th></tr></thead>
+        <tbody>
+        {% for c in historial[:40] %}
+          <tr>
+            <td>{{ formatear_fecha(c.inicio) }}</td>
+            <td>{{ c.doctor.nombre_completo if c.doctor else '—' }}</td>
+            <td>{{ c.paciente.nombre_completo if c.paciente else '—' }}</td>
+            <td>{{ etiqueta(c.estado.value) }}</td>
+            <td>
+              {% if c.receta %}
+                <a class="btn btn-sm btn-ghost" href="/app/receta/{{ c.id }}">Ver receta</a>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">Sin historial</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion == 'pagos' %}
+  <div class="surface">
+    <header class="surface__head"><h2>Pagos</h2></header>
+    <div class="surface__body">
+      {% if pagos %}
+      <table>
+        <thead><tr><th>Paciente</th><th>Monto</th><th>Estado</th></tr></thead>
+        <tbody>
+        {% for p in pagos[:50] %}
+          <tr>
+            <td>{% if p.cita and p.cita.paciente %}{{ p.cita.paciente.nombre_completo }}{% else %}#{{ p.cita_id }}{% endif %}</td>
+            <td>${{ '%.2f'|format(p.monto) }}</td>
+            <td>{{ etiqueta(p.estado.value) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">Sin pagos</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion == 'personal' %}
+  <div class="surface">
+    <header class="surface__head"><h2>Doctores</h2></header>
+    <div class="surface__body">
+      <table>
+        <thead><tr><th>Nombre</th><th>Especialidad</th><th>Activo</th></tr></thead>
+        <tbody>
+        {% for d in doctores %}
+          <tr>
+            <td>{{ d.nombre_completo }}</td>
+            <td>{{ d.especialidad }}</td>
+            <td>{{ 'Sí' if d.activo else 'No' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="surface">
+    <header class="surface__head"><h2>Pacientes ({{ pacientes|length }})</h2></header>
+    <div class="surface__body">
+      <table>
+        <thead><tr><th>Nombre</th><th>Documento</th></tr></thead>
+        <tbody>
+        {% for p in pacientes[:40] %}
+          <tr><td>{{ p.nombre_completo }}</td><td>{{ p.documento }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion == 'reportes' %}
+  <div class="surface">
+    <header class="surface__head"><h2>Resumen</h2></header>
+    <div class="surface__body">
+      <ul>
+        <li>Doctores activos: <strong>{{ n_doctores }}</strong></li>
+        <li>Pacientes registrados: <strong>{{ n_pacientes }}</strong></li>
+        <li>Citas próximas: <strong>{{ proximas|length }}</strong></li>
+        <li>Pagos pendientes: <strong>{{ n_pagos_pendientes }}</strong></li>
+        <li>Recetas médicas emitidas: <strong>{{ n_recetas }}</strong></li>
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Proyecto H · Entrega parcial 2</title>
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --muted: #4a4a4a;
+      --line: #c8c8c8;
+      --accent: #7a2e2e;
+      --paper: #ffffff;
+      --soft: #f4f4f4;
+    }
+
+    * { box-sizing: border-box; }
+
+    @page {
+      size: Letter;
+      margin: 18mm 16mm 18mm 16mm;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e8e8e8;
+      color: var(--ink);
+      font-family: "Times New Roman", Times, "Liberation Serif", serif;
+      font-size: 11.5pt;
+      line-height: 1.45;
+    }
+
+    .sheet {
+      max-width: 210mm;
+      margin: 18px auto;
+      background: var(--paper);
+      padding: 22mm 18mm 20mm;
+      box-shadow: 0 2px 18px rgba(0,0,0,.12);
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.92);
+      border-bottom: 1px solid #ddd;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar button,
+    .toolbar a {
+      appearance: none;
+      border: 1px solid #888;
+      background: #fff;
+      color: #222;
+      padding: 8px 14px;
+      border-radius: 4px;
+      text-decoration: none;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .toolbar .primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .cover {
+      text-align: center;
+      min-height: 220mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .cover .institution {
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: .02em;
+      margin: 0 0 4px;
+      font-size: 13pt;
+    }
+
+    .cover .meta {
+      color: var(--muted);
+      margin: 2px 0;
+      font-size: 11pt;
+    }
+
+    .cover .rule {
+      width: 72px;
+      height: 2px;
+      background: var(--accent);
+      margin: 22px auto;
+      border: 0;
+    }
+
+    .cover h1 {
+      font-size: 26pt;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    .cover .subtitle {
+      font-size: 14pt;
+      margin: 0 0 18px;
+      color: #333;
+    }
+
+    .cover .entrega {
+      font-size: 15pt;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .cover .integrantes {
+      margin-top: 28px;
+    }
+
+    .cover .integrantes strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-size: 11pt;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .cover .integrantes p {
+      margin: 4px 0;
+      font-size: 13pt;
+    }
+
+    h2 {
+      font-size: 14.5pt;
+      color: var(--ink);
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 4px;
+      margin: 0 0 12px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 12.2pt;
+      margin: 16px 0 8px;
+      color: #222;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 10px;
+      text-align: justify;
+      orphans: 3;
+      widows: 3;
+    }
+
+    ul {
+      margin: 0 0 12px;
+      padding-left: 1.25em;
+    }
+
+    li {
+      margin: 0 0 5px;
+      text-align: justify;
+    }
+
+    .section {
+      page-break-inside: avoid;
+      break-inside: avoid;
+      margin-bottom: 18px;
+    }
+
+    .section-allow-break {
+      margin-bottom: 18px;
+    }
+
+    .kicker {
+      color: var(--accent);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 4px;
+    }
+
+    .diagram-wrap {
+      margin: 14px 0 16px;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .diagram-wrap img {
+      max-width: 100%;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .diagram-caption {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9pt;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .class-block {
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .class-block strong {
+      color: #222;
+    }
+
+    footer.doc-foot {
+      margin-top: 28px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9pt;
+      text-align: center;
+    }
+
+    @media print {
+      html, body {
+        background: #fff;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .sheet {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      a[href]::after {
+        content: none !important;
+      }
+
+      .cover {
+        min-height: auto;
+        padding-top: 28mm;
+        padding-bottom: 20mm;
+      }
+
+      h2, h3, .class-block, .diagram-wrap {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="primary" type="button" onclick="window.print()">Imprimir / Guardar como PDF</button>
+    <a href="diagrama_clases.png" target="_blank" rel="noopener">Abrir diagrama PNG</a>
+  </div>
+
+  <article class="sheet">
+    <header class="cover">
+      <p class="institution">Instituto Politécnico Nacional</p>
+      <p class="meta">Escuela Superior de Cómputo (ESCOM)</p>
+      <p class="meta">Ingeniería Computacional</p>
+      <p class="meta">Programación Orientada a Objetos</p>
+      <p class="meta">M. en C. Gabriela Martínez</p>
+      <hr class="rule" />
+      <h1>Proyecto H</h1>
+      <p class="subtitle">Gestor de citas hospitalarias</p>
+      <p class="entrega">Entrega parcial 2</p>
+      <p class="meta">Diseño del MVP · Modelo de clases · Implementación</p>
+      <div class="integrantes">
+        <strong>Integrantes</strong>
+        <p>Emiliano Genis Rodríguez</p>
+        <p>Sara Mariana Ugalde Puebla</p>
+      </div>
+    </header>
+
+    <section class="section-allow-break" id="mvp">
+      <p class="kicker">Sección 1</p>
+      <h2>1. Diseño del Producto Mínimo Viable (MVP)</h2>
+
+      <h3>1.1 Problema</h3>
+      <p>
+        En la operación cotidiana de una consulta médica externa, el agendamiento
+        manual provoca traslapes de horarios: dos pacientes pueden quedar asignados
+        al mismo doctor en el mismo intervalo. Además, el cobro de la consulta suele
+        registrarse aparte, sin vínculo explícito con la cita. Esa separación genera
+        estados inconsistentes entre la agenda y el pago, así como retrabajo en recepción.
+      </p>
+      <p>
+        Desarrollamos <strong>Proyecto H</strong> como respuesta a ese problema.
+        El objetivo del MVP es impedir el solapamiento de citas, mantener el estado
+        estricto de cada reserva y asociar un pago a la cita correspondiente mediante
+        un modelo orientado a objetos.
+      </p>
+
+      <h3>1.2 Alcance técnico</h3>
+      <p><strong>Qué sí incluye esta entrega:</strong></p>
+      <ul>
+        <li>Registro y consulta de doctores y pacientes.</li>
+        <li>Definición de bloques de horario semanal por doctor y consulta de espacios libres.</li>
+        <li>Agendamiento de citas con validación de traslape; si existe colisión, la operación se rechaza.</li>
+        <li>Cancelación y reprogramación de citas con actualización de estado.</li>
+        <li>Registro de un pago ligado a cada cita (pendiente, pagado, parcial, exento o en devolución).</li>
+        <li>Autenticación por roles: administración, dirección, doctor y paciente.</li>
+        <li>Persistencia en SQLite (desarrollo local) y PostgreSQL en Supabase (producción).</li>
+        <li>Almacenamiento de archivos auxiliares en MinIO.</li>
+      </ul>
+      <p><strong>Qué queda fuera de esta entrega:</strong></p>
+      <ul>
+        <li>Integración con pasarelas de pago bancarias reales.</li>
+        <li>Expediente clínico electrónico completo (HIS/EHR).</li>
+        <li>Notificaciones automáticas por correo o SMS.</li>
+        <li>Gestión multi-sede y autenticación federada.</li>
+        <li>Reportes estadísticos avanzados de ocupación hospitalaria.</li>
+      </ul>
+
+      <h3>1.3 Arquitectura</h3>
+      <p>
+        Implementamos una arquitectura en capas. El backend está escrito en Python
+        con <strong>FastAPI</strong> y <strong>SQLAlchemy</strong>, y las pantallas
+        se generan con plantillas Jinja2. En desarrollo local persistimos en
+        <strong>SQLite</strong>. En producción usamos <strong>PostgreSQL</strong>
+        alojado en <strong>Supabase</strong>, con tablas prefijadas <code>hospital-*</code>.
+        Los archivos auxiliares se almacenan en <strong>MinIO</strong> sobre la red
+        interna del servidor. El dominio de objetos (Doctor, Paciente, BloqueHorario,
+        Cita y Pago) se mantiene independiente de la capa de presentación HTTP.
+      </p>
+    </section>
+
+    <section class="section-allow-break" id="modelo">
+      <p class="kicker">Sección 2</p>
+      <h2>2. Modelo de Clases (Diagrama del MVP)</h2>
+      <p>
+        Definimos el modelo de dominio con cinco clases principales. El diagrama
+        UML siguiente muestra los tres compartimentos exigidos (nombre, atributos
+        y operaciones), la visibilidad de los datos y las relaciones con su
+        respectiva cardinalidad. La relación entre Cita y Pago se modela como
+        composición: el pago pertenece al ciclo de vida de la cita.
+      </p>
+
+      <figure class="diagram-wrap">
+        <!-- Ajusta la ruta del PNG si es necesario -->
+        <img src="diagrama_clases.png" alt="Diagrama de Clases UML" />
+        <figcaption class="diagram-caption">
+          Figura 1. Diagrama de clases UML del MVP — Proyecto H
+        </figcaption>
+      </figure>
+
+      <h3>2.1 Responsabilidades y encapsulamiento</h3>
+
+      <div class="class-block">
+        <p>
+          <strong>Doctor</strong> conoce su identidad profesional (nombre, especialidad,
+          duración de consulta y tarifa) y opera sobre su disponibilidad: registra
+          bloques de horario, lista espacios libres y atiende citas. Los atributos
+          permanecen privados; el acceso externo ocurre únicamente mediante
+          operaciones públicas.
+        </p>
+      </div>
+      <div class="class-block">
+        <p>
+          <strong>Paciente</strong> conoce sus datos de identificación y solicita o
+          consulta citas. No modifica directamente el estado interno del doctor ni
+          del pago; delega esas acciones en las operaciones de Cita.
+        </p>
+      </div>
+      <div class="class-block">
+        <p>
+          <strong>BloqueHorario</strong> representa un intervalo semanal válido de
+          atención. Determina si una hora cae dentro del bloque y si se solapa con
+          otro intervalo. Pertenece a un Doctor (asociación 1 a 0..*).
+        </p>
+      </div>
+      <div class="class-block">
+        <p>
+          <strong>Cita</strong> concentra el contrato temporal del servicio: doctor,
+          paciente, inicio, fin y estado. Sus operaciones (agendar, cancelar,
+          reprogramar, marcarCompletada) protegen invariantes: no debe existir
+          traslape con otra cita activa del mismo doctor, y fin debe ser posterior
+          a inicio. Además, Cita crea y contiene su Pago por composición.
+        </p>
+      </div>
+      <div class="class-block">
+        <p>
+          <strong>Pago</strong> encapsula monto, estado y método. Solo cambia de
+          pendiente a pagado o exento a través de operaciones explícitas. La
+          multiplicidad 0..1 indica que una cita puede existir sin pago registrado
+          aún, pero un pago siempre pertenece a exactamente una cita. El rombo
+          lleno en el diagrama expresa que el pago no existe de forma independiente
+          del ciclo de vida de la cita.
+        </p>
+      </div>
+    </section>
+
+    <section class="section-allow-break" id="implementacion">
+      <p class="kicker">Sección 3</p>
+      <h2>3. Implementación del MVP</h2>
+
+      <h3>3.1 Traducción del modelo a Python</h3>
+      <p>
+        Tradujimos cada clase del diagrama a un modelo SQLAlchemy en
+        <code>models.py</code>. En los constructores e inicializaciones de instancia
+        usamos <code>self</code> para asignar atributos (por ejemplo,
+        <code>self.full_name</code>, <code>self.specialty</code>,
+        <code>self.default_fee</code>). Los campos privados del diseño se reflejan
+        como columnas mapeadas; las operaciones públicas se exponen como métodos
+        de servicio y rutas HTTP que validan el estado antes de persistir.
+      </p>
+      <p>
+        La estructura del proyecto separa responsabilidades: <code>models.py</code>
+        define las clases y relaciones; <code>schemas.py</code> valida entradas y
+        salidas con Pydantic; <code>routers/</code> concentra las rutas de la API;
+        <code>templates/</code> presenta las pantallas por rol. Así, el contrato de
+        cada objeto permanece localizado y comprobable.
+      </p>
+
+      <h3>3.2 Flujo de agendamiento</h3>
+      <p>
+        El flujo de agendamiento involucra varios objetos. Primero obtenemos el
+        Doctor y el Paciente. Después verificamos que el intervalo propuesto caiga
+        dentro de algún BloqueHorario del doctor y que no exista otra Cita activa
+        con traslape. Si las precondiciones se cumplen, construimos la Cita con
+        inicio, fin y estado programada; a continuación registramos un Pago
+        pendiente mediante composición. Si alguna validación falla, rechazamos la
+        operación y no mutamos el estado persistido.
+      </p>
+      <p>
+        Con ello respetamos invariantes del dominio: una cita activa no solapa otra
+        del mismo doctor; fin &gt; inicio; el pago, cuando existe, referencia una
+        sola cita. Cancelar o reprogramar actualiza el estado de la Cita y, según
+        corresponda, el del Pago, sin romper esas reglas.
+      </p>
+
+      <h3>3.3 Enfoque funcional para el cálculo temporal</h3>
+      <p>
+        Para el cálculo del fin de la cita implementamos funciones puras en
+        <code>app/funcional/cita.py</code>. <code>duracion_es_valida</code> e
+        <code>inicio_es_valido</code> comprueban precondiciones.
+        <code>calcular_fin_cita</code> recibe minutos de inicio y duración, no
+        modifica sus argumentos y devuelve un diccionario nuevo con el resultado
+        (aceptada, mensaje y fin). Ese enfoque evita efectos colaterales sobre el
+        estado de los objetos y facilita pruebas unitarias.
+      </p>
+      <p>
+        En conjunto, el MVP queda implementado como colaboración entre objetos con
+        estado encapsulado, rutas que orquestan el flujo de agendar, cancelar y
+        reprogramar, y un núcleo funcional puro para el cálculo temporal. La
+        versión desplegada opera con backend Python, PostgreSQL en Supabase,
+        SQLite en local y MinIO para archivos.
+      </p>
+    </section>
+
+    <footer class="doc-foot">
+      Proyecto H · Entrega parcial 2 · ESCOM / IPN · Programación Orientada a Objetos
+    </footer>
+  </article>
+</body>
+</html>
