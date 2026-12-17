@@ -8,7 +8,7 @@
         <h2>Hoja de Receta Médica</h2>
       </div>
       <div class="prescription-sheet__meta">
-        <span class="prescription-badge">Folio REC-{{ '%04d'|format(cita.id) }}</span>
+        <span class="prescription-badge">Folio #{{ cita.id }}</span>
       </div>
     </header>
 
@@ -129,7 +129,7 @@
         </label>
         {% endif %}
 
-        <div class="form-actions" style="justify-content: flex-end; padding-top: 0.35rem;">
+        <div class="form-actions prescription-form__actions">
           <a class="btn btn-ghost" href="{{ url_volver }}">Volver a citas</a>
           <button class="btn btn-primary" type="submit">
             {{ 'Actualizar receta' if receta else 'Guardar receta' }}
