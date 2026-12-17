@@ -1,32 +1,19 @@
 # Proyecto-H — Gestor de Citas Hospitalarias
 
-Aplicación web en **Python (FastAPI y HTML con Jinja2)** para la gestión de citas médicas, turnos de doctores, control de pagos y emisión de recetas clínicas.
+Aplicación web en **Python (FastAPI y HTML con Jinja2)** para la gestión de citas médicas hospitalarias.
 
 ## Enlace del sistema
 
 - **Abrir en línea:** https://proyecto-h.iagentek.com.mx/login
 
-## Funcionalidades principales
+## Nueva funcionalidad: Receta Médica (`/app/receta/{cita_id}`)
 
-- **Roles con acceso independiente:** Administrador, Doctor, Paciente y Dirección.
-- **Doctores y horarios fijos (Lunes a Viernes):** Alta de doctores por especialidad con asignación automática de turnos fijos de 2 horas (consultas de 30 minutos).
-- **Gestión de citas y pagos:** Agendar citas validando disponibilidad, marcar resultado (`Realizada`, `Paciente tarde`, `Doctor ausente`), reagendar y llevar el historial.
-- **Receta médica (`/app/receta/{cita_id}`):** Emisión y edición de diagnóstico, medicamentos e indicaciones por parte del doctor o administrador, con consulta en modo lectura e impresión para el paciente.
+Extensión desarrollada para permitir la emisión, consulta e impresión de recetas clínicas vinculadas directamente a cada cita médica:
 
-## Estructura general
-
-```text
-proyecto-H/
-├── app/
-│   ├── main.py          # Punto de entrada del servidor y login
-│   ├── base_datos/      # Conexión y definición de tablas
-│   ├── seguridad/       # Roles, usuarios y sesiones
-│   ├── servicios/       # Reglas de citas, horarios y disponibilidad
-│   ├── vistas/          # Pantallas por rol y vista de recetas
-│   ├── templates/       # Plantillas HTML
-│   └── static/          # Estilos CSS y recursos visuales
-└── sql/                 # Esquema de base de datos
-```
+- **Vista dedicada con folio único (`REC-000X`):** Muestra los datos de la consulta, médico tratante, paciente, diagnóstico clínico, medicamentos y dosis, e indicaciones adicionales.
+- **Emisión y edición por rol:** Únicamente el **Doctor** asignado a la cita o el **Administrador** pueden crear o actualizar la receta; no se permite emitir recetas en citas canceladas.
+- **Cierre rápido de consulta:** Al guardar la receta en una cita programada, el médico puede marcarla como **Realizada** en el mismo paso.
+- **Consulta e impresión para el paciente:** El **Paciente** (y **Dirección**) accede a su receta en **modo solo lectura** desde el historial de citas y puede imprimir la hoja clínica limpia desde el botón **Imprimir receta**.
 
 ## Ejecución local
 
