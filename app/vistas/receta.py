@@ -22,7 +22,7 @@ RUTA_RETORNO_POR_ROL = {
     ROLE_ADMIN: "/app/admin?seccion=citas",
     ROLE_DIRECTOR: "/app/director?seccion=citas",
     ROLE_DOCTOR: "/app/doctor?seccion=citas",
-    ROLE_PATIENT: "/app/patient?seccion=citas",
+    ROLE_PATIENT: "/app/patient?seccion=recetas",
 }
 
 

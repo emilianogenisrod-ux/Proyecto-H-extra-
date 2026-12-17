@@ -24,6 +24,7 @@ SECCIONES = {
     "inicio": "Inicio",
     "agendar": "Agendar",
     "citas": "Mis citas",
+    "recetas": "Mis recetas",
     "pagos": "Pagos",
     "perfil": "Mi perfil",
 }
@@ -107,6 +108,7 @@ def paciente_panel(
             )
 
     pagos = [c.pago for c in citas if c.pago]
+    recetas = [c for c in citas if c.receta]
     subtitulo = f"Hola, {paciente.nombre_completo}" if paciente else "Portal del paciente"
 
     return renderizar_panel(
@@ -137,6 +139,7 @@ def paciente_panel(
         doctor_reprog_id=doctor_reprog_id,
         slots_reprog=slots_reprog,
         pagos=pagos,
+        recetas=recetas,
     )
 
 

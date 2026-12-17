@@ -6,6 +6,7 @@
   <div class="stats-grid">
     <article class="stat-card"><div class="stat-card__value">{{ proximas|length }}</div><div class="stat-card__label">Citas próximas</div></article>
     <article class="stat-card"><div class="stat-card__value">{{ historial|length }}</div><div class="stat-card__label">Historial</div></article>
+    <article class="stat-card accent"><div class="stat-card__value">{{ recetas|length }}</div><div class="stat-card__label">Mis recetas</div></article>
   </div>
   <div class="surface">
     <header class="surface__head"><h2>Tu próxima cita</h2></header>
@@ -19,6 +20,24 @@
       {% endif %}
     </div>
   </div>
+  {% if recetas %}
+  {% set ultima = recetas[0] %}
+  <div class="surface">
+    <header class="surface__head"><h2>Última receta médica</h2></header>
+    <div class="surface__body">
+      <p><strong>{{ ultima.receta.diagnostico }}</strong></p>
+      <p style="color:var(--text-muted);margin:0.35rem 0 0.85rem;">
+        {{ formatear_fecha(ultima.inicio) }} ·
+        {{ ultima.doctor.nombre_completo if ultima.doctor else 'Médico tratante' }}
+        {% if ultima.doctor %}({{ ultima.doctor.especialidad }}){% endif %}
+      </p>
+      <div class="form-actions">
+        <a class="btn btn-primary btn-sm" href="/app/receta/{{ ultima.id }}">Ver receta completa</a>
+        <a class="btn btn-ghost btn-sm" href="/app/patient?seccion=recetas">Ver todas mis recetas</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
   {% endif %}
 
   {% if seccion == 'agendar' %}
@@ -157,6 +176,47 @@
       </table>
       {% else %}
       <p class="empty">Sin historial</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion == 'recetas' %}
+  <div class="surface">
+    <header class="surface__head"><h2>Mis recetas médicas</h2></header>
+    <div class="surface__body">
+      {% if recetas %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Fecha de consulta</th>
+              <th>Médico</th>
+              <th>Diagnóstico</th>
+              <th class="col-actions">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for c in recetas %}
+            <tr>
+              <td><strong>#{{ c.id }}</strong></td>
+              <td>{{ formatear_fecha(c.inicio) }}</td>
+              <td>
+                {{ c.doctor.nombre_completo if c.doctor else '—' }}
+                {% if c.doctor %}<br><small style="color:var(--text-muted);">{{ c.doctor.especialidad }}</small>{% endif %}
+              </td>
+              <td>{{ c.receta.diagnostico }}</td>
+              <td class="col-actions">
+                <a class="btn btn-primary btn-sm" href="/app/receta/{{ c.id }}">Ver receta</a>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty">Todavía no tienes recetas médicas guardadas. Cuando un médico emita una receta en tu consulta, aparecerá automáticamente aquí.</p>
       {% endif %}
     </div>
   </div>
