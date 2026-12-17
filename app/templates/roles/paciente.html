@@ -1,4 +1,5 @@
 {% extends "base_panel.html" %}
+{% from "partials/acciones_cita.html" import acciones_cita with context %}
 
 {% block contenido %}
   {% if seccion == 'inicio' %}
@@ -86,28 +87,7 @@
             <td>{{ formatear_fecha(c.inicio) }}</td>
             <td>{{ c.doctor.nombre_completo if c.doctor else '—' }}</td>
             <td>{{ etiqueta(c.pago.estado.value) if c.pago else '—' }}</td>
-            <td class="actions">
-              <div class="actions-group actions-group--start">
-                <form method="post" action="/app/patient/citas/resultado">
-                  <input type="hidden" name="cita_id" value="{{ c.id }}">
-                  <input type="hidden" name="resultado" value="completed">
-                  <button class="btn btn-sm btn-primary" type="submit">Sí se hizo</button>
-                </form>
-                <form method="post" action="/app/patient/citas/resultado">
-                  <input type="hidden" name="cita_id" value="{{ c.id }}">
-                  <input type="hidden" name="resultado" value="patient_late">
-                  <button class="btn btn-sm btn-ghost" type="submit">Llegué tarde</button>
-                </form>
-                <form method="post" action="/app/patient/citas/resultado">
-                  <input type="hidden" name="cita_id" value="{{ c.id }}">
-                  <input type="hidden" name="resultado" value="doctor_absent">
-                  <button class="btn btn-sm btn-ghost" type="submit">Doctor no llegó</button>
-                </form>
-                {% if c.receta %}
-                <a class="btn btn-sm btn-ghost" href="/app/receta/{{ c.id }}">Ver receta</a>
-                {% endif %}
-              </div>
-            </td>
+            <td class="actions">{{ acciones_cita(c, 'paciente', hoy) }}</td>
           </tr>
         {% endfor %}
         </tbody>
@@ -117,34 +97,6 @@
       {% endif %}
     </div>
   </div>
-
-  {% set para_reagendar = [] %}
-  {% for c in historial %}
-    {% if c.estado.value in ['no_show', 'doctor_absent'] %}
-      {% if para_reagendar.append(c) %}{% endif %}
-    {% endif %}
-  {% endfor %}
-
-  {% if para_reagendar %}
-  <div class="surface">
-    <header class="surface__head"><h2>Puedes reagendar</h2></header>
-    <div class="surface__body">
-      <table>
-        <thead><tr><th>Fecha original</th><th>Doctor</th><th>Motivo</th><th></th></tr></thead>
-        <tbody>
-        {% for c in para_reagendar %}
-          <tr>
-            <td>{{ formatear_fecha(c.inicio) }}</td>
-            <td>{{ c.doctor.nombre_completo if c.doctor else '—' }}</td>
-            <td>{{ etiqueta(c.estado.value) }}</td>
-            <td><a class="btn btn-sm btn-primary" href="/app/patient?seccion=citas&reprog={{ c.id }}&doctor_id={{ c.doctor_id }}&dia={{ hoy }}">Reagendar</a></td>
-          </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-  {% endif %}
 
   {% if cita_reprog %}
   <div class="surface">
@@ -156,8 +108,8 @@
         <label>Doctor
           <select name="doctor_id">
             {% for d in doctores %}
-              {% if not cita_reprog.doctor or d.especialidad == cita_reprog.doctor.especialidad %}
-              <option value="{{ d.id }}" {% if (doctor_id or cita_reprog.doctor_id) == d.id %}selected{% endif %}>
+              {% if (not cita_reprog.doctor or d.especialidad == cita_reprog.doctor.especialidad) and not (cita_reprog.estado.value == 'doctor_absent' and d.id == cita_reprog.doctor_id) %}
+              <option value="{{ d.id }}" {% if doctor_reprog_id == d.id %}selected{% endif %}>
                 {{ d.nombre_completo }}
               </option>
               {% endif %}
@@ -170,7 +122,7 @@
       {% if slots_reprog %}
       <form method="post" action="/app/patient/citas/reprogramar" class="form-grid" style="margin-top:1rem;">
         <input type="hidden" name="cita_id" value="{{ cita_reprog.id }}">
-        <input type="hidden" name="doctor_id" value="{{ doctor_id or cita_reprog.doctor_id }}">
+        <input type="hidden" name="doctor_id" value="{{ doctor_reprog_id }}">
         <label>Nuevo horario
           <select name="inicio" required>
             {% for s in slots_reprog %}
@@ -190,7 +142,7 @@
     <div class="surface__body">
       {% if historial %}
       <table>
-        <thead><tr><th>Fecha</th><th>Doctor</th><th>Estado</th><th>Pago</th><th>Receta</th></tr></thead>
+        <thead><tr><th>Fecha</th><th>Doctor</th><th>Estado</th><th>Pago</th><th>Acciones</th></tr></thead>
         <tbody>
         {% for c in historial[:30] %}
           <tr>
@@ -198,13 +150,7 @@
             <td>{{ c.doctor.nombre_completo if c.doctor else '—' }}</td>
             <td>{{ etiqueta(c.estado.value) }}</td>
             <td>{{ etiqueta(c.pago.estado.value) if c.pago else '—' }}</td>
-            <td>
-              {% if c.receta %}
-                <a class="btn btn-sm btn-primary" href="/app/receta/{{ c.id }}">Ver receta</a>
-              {% else %}
-                <small>Sin receta</small>
-              {% endif %}
-            </td>
+            <td class="actions">{{ acciones_cita(c, 'paciente', hoy) }}</td>
           </tr>
         {% endfor %}
         </tbody>

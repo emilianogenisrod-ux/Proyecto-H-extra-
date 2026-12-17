@@ -226,3 +226,56 @@ def test_crear_doctor_asigna_horarios_fijos_aleatorios_lun_vie(entorno_aislado):
     assert "13:00 – 15:00" in r_fijo.text
 
 
+def test_acciones_cita_pasada_y_reagendar(entorno_aislado):
+    with entorno_aislado() as db:
+        doctor = db.query(Doctor).filter(Doctor.correo == "doctor@farma").first()
+        paciente = db.query(Paciente).filter(Paciente.correo == "paciente@farma").first()
+        ayer = datetime.now() - timedelta(days=1)
+
+        c1 = Cita(
+            doctor_id=doctor.id,
+            paciente_id=paciente.id,
+            inicio=ayer,
+            fin=ayer + timedelta(minutes=30),
+            estado=EstadoCita.programada,
+        )
+        c2 = Cita(
+            doctor_id=doctor.id,
+            paciente_id=paciente.id,
+            inicio=ayer - timedelta(days=1),
+            fin=ayer - timedelta(days=1) + timedelta(minutes=30),
+            estado=EstadoCita.no_asistio,
+        )
+        c3 = Cita(
+            doctor_id=doctor.id,
+            paciente_id=paciente.id,
+            inicio=ayer - timedelta(days=2),
+            fin=ayer - timedelta(days=2) + timedelta(minutes=30),
+            estado=EstadoCita.programada,
+        )
+        db.add_all([c1, c2, c3])
+        db.flush()
+        db.add_all(
+            [
+                Pago(cita_id=c1.id, monto=doctor.tarifa, estado=EstadoPago.pendiente),
+                Pago(cita_id=c2.id, monto=doctor.tarifa, estado=EstadoPago.pendiente),
+                Pago(cita_id=c3.id, monto=doctor.tarifa, estado=EstadoPago.pagado),
+            ]
+        )
+        db.commit()
+
+    cliente_paciente = _entrar("paciente@farma", "paciente123")
+    r_pac = cliente_paciente.get("/app/patient?seccion=citas")
+    assert r_pac.status_code == 200
+    assert "Llegué tarde" in r_pac.text
+    assert "Doctor no llegó" in r_pac.text
+    assert "Reagendar cita" in r_pac.text
+    assert "Pagada" in r_pac.text
+
+    cliente_doctor = _entrar("doctor@farma", "doctor123")
+    r_doc = cliente_doctor.get("/app/doctor?seccion=citas")
+    assert r_doc.status_code == 200
+    assert "Paciente tarde" in r_doc.text
+
+
+

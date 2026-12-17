@@ -1,4 +1,5 @@
 {% extends "base_panel.html" %}
+{% from "partials/acciones_cita.html" import acciones_cita with context %}
 
 {% block contenido %}
   {# ===== INICIO ===== #}
@@ -339,33 +340,7 @@
             <td>{{ c.doctor.nombre_completo if c.doctor else '—' }}</td>
             <td>{{ c.paciente.nombre_completo if c.paciente else '—' }}</td>
             <td>{{ etiqueta(c.pago.estado.value) if c.pago else '—' }}</td>
-            <td class="actions">
-              <div class="actions-group actions-group--start">
-                <form method="post" action="/app/admin/citas/resultado">
-                  <input type="hidden" name="cita_id" value="{{ c.id }}">
-                  <input type="hidden" name="resultado" value="completed">
-                  <button class="btn btn-sm btn-primary" type="submit">Realizada</button>
-                </form>
-                <form method="post" action="/app/admin/citas/resultado">
-                  <input type="hidden" name="cita_id" value="{{ c.id }}">
-                  <input type="hidden" name="resultado" value="patient_late">
-                  <button class="btn btn-sm btn-ghost" type="submit">Paciente tarde</button>
-                </form>
-                <form method="post" action="/app/admin/citas/resultado">
-                  <input type="hidden" name="cita_id" value="{{ c.id }}">
-                  <input type="hidden" name="resultado" value="doctor_absent">
-                  <button class="btn btn-sm btn-ghost" type="submit">Doctor ausente</button>
-                </form>
-                <a class="btn btn-sm btn-ghost" href="/app/admin?seccion=citas&reprog={{ c.id }}&doctor_id={{ c.doctor_id }}&dia={{ hoy }}">Reprogramar</a>
-                <a class="btn btn-sm btn-ghost" href="/app/receta/{{ c.id }}">{{ 'Ver receta' if c.receta else 'Receta' }}</a>
-                <form method="post" action="/app/admin/citas/cancelar"
-                      onsubmit="return confirm('¿Cancelar cita?');">
-                  <input type="hidden" name="cita_id" value="{{ c.id }}">
-                  <input type="hidden" name="motivo" value="Cancelada por administrador">
-                  <button class="btn btn-sm btn-danger" type="submit">Cancelar</button>
-                </form>
-              </div>
-            </td>
+            <td class="actions">{{ acciones_cita(c, 'admin', hoy) }}</td>
           </tr>
         {% endfor %}
         </tbody>
@@ -390,8 +365,8 @@
         <label>Doctor
           <select name="doctor_id">
             {% for d in doctores %}
-              {% if not cita_reprog.doctor or d.especialidad == cita_reprog.doctor.especialidad %}
-              <option value="{{ d.id }}" {% if (doctor_agenda or cita_reprog.doctor_id) == d.id %}selected{% endif %}>
+              {% if (not cita_reprog.doctor or d.especialidad == cita_reprog.doctor.especialidad) and not (cita_reprog.estado.value == 'doctor_absent' and d.id == cita_reprog.doctor_id) %}
+              <option value="{{ d.id }}" {% if doctor_reprog_id == d.id %}selected{% endif %}>
                 {{ d.nombre_completo }}
               </option>
               {% endif %}
@@ -404,7 +379,7 @@
       {% if slots_reprog %}
       <form method="post" action="/app/admin/citas/reprogramar" class="form-grid" style="margin-top:1rem;">
         <input type="hidden" name="cita_id" value="{{ cita_reprog.id }}">
-        <input type="hidden" name="doctor_id" value="{{ doctor_agenda or cita_reprog.doctor_id }}">
+        <input type="hidden" name="doctor_id" value="{{ doctor_reprog_id }}">
         <label>Nuevo horario
           <select name="inicio" required>
             {% for s in slots_reprog %}
@@ -426,7 +401,7 @@
     <div class="surface__body">
       {% if historial %}
       <table>
-        <thead><tr><th>Fecha</th><th>Doctor</th><th>Paciente</th><th>Estado</th><th>Pago</th><th>Receta</th></tr></thead>
+        <thead><tr><th>Fecha</th><th>Doctor</th><th>Paciente</th><th>Estado</th><th>Pago</th><th>Acciones</th></tr></thead>
         <tbody>
         {% for c in historial[:40] %}
           <tr>
@@ -435,15 +410,7 @@
             <td>{{ c.paciente.nombre_completo if c.paciente else '—' }}</td>
             <td>{{ etiqueta(c.estado.value) }}</td>
             <td>{{ etiqueta(c.pago.estado.value) if c.pago else '—' }}</td>
-            <td>
-              {% if c.receta %}
-                <a class="btn btn-sm btn-primary" href="/app/receta/{{ c.id }}">Ver / Editar</a>
-              {% elif c.estado.value != 'cancelled' %}
-                <a class="btn btn-sm btn-ghost" href="/app/receta/{{ c.id }}">Emitir</a>
-              {% else %}
-                —
-              {% endif %}
-            </td>
+            <td class="actions">{{ acciones_cita(c, 'admin', hoy) }}</td>
           </tr>
         {% endfor %}
         </tbody>

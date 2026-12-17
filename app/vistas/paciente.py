@@ -5,7 +5,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session, joinedload
 
 from app.base_datos.conexion import get_db
-from app.base_datos.modelos import Cita, Doctor, Paciente
+from app.base_datos.modelos import Cita, Doctor, EstadoCita, Paciente
 from app.seguridad.autenticacion import require_roles
 from app.seguridad.usuarios import ROLE_PATIENT
 from app.servicios.citas import (
@@ -74,6 +74,7 @@ def paciente_panel(
 
     cita_reprog = None
     slots_reprog = []
+    doctor_reprog_id = None
     if reprog and paciente:
         cita_reprog = (
             db.query(Cita)
@@ -82,9 +83,25 @@ def paciente_panel(
             .first()
         )
         if cita_reprog:
+            doctor_reprog_id = doctor_id or cita_reprog.doctor_id
+            if (
+                cita_reprog.estado == EstadoCita.doctor_ausente
+                and doctor_reprog_id == cita_reprog.doctor_id
+            ):
+                alterno = (
+                    db.query(Doctor)
+                    .filter(
+                        Doctor.activo.is_(True),
+                        Doctor.id != cita_reprog.doctor_id,
+                        Doctor.especialidad == cita_reprog.doctor.especialidad,
+                    )
+                    .order_by(Doctor.nombre_completo)
+                    .first()
+                )
+                doctor_reprog_id = alterno.id if alterno else None
             slots_reprog = consultar_slots_dia(
                 db,
-                doctor_id or cita_reprog.doctor_id,
+                doctor_reprog_id,
                 dia_agenda,
                 excluir_cita_id=cita_reprog.id,
             )
@@ -117,6 +134,7 @@ def paciente_panel(
         dia_agenda=dia_agenda,
         slots=slots,
         cita_reprog=cita_reprog,
+        doctor_reprog_id=doctor_reprog_id,
         slots_reprog=slots_reprog,
         pagos=pagos,
     )

@@ -1,0 +1,43 @@
+{% macro acciones_cita(c, rol, hoy) %}
+{% set base = {'admin': '/app/admin', 'doctor': '/app/doctor', 'paciente': '/app/patient'}[rol] %}
+{% set pagada = c.pago and c.pago.estado.value == 'paid' %}
+<div class="actions-group actions-group--start">
+  {% if c.estado.value == 'scheduled' and not pagada %}
+    {% set etiquetas = {
+      'admin': ['Realizada', 'Paciente tarde', 'Doctor ausente'],
+      'doctor': ['Realizada', 'Paciente tarde', 'No pude atender'],
+      'paciente': ['Sí se hizo', 'Llegué tarde', 'Doctor no llegó']}[rol] %}
+    {% for valor in ['completed', 'patient_late', 'doctor_absent'] %}
+    <form method="post" action="{{ base }}/citas/resultado">
+      <input type="hidden" name="cita_id" value="{{ c.id }}">
+      <input type="hidden" name="resultado" value="{{ valor }}">
+      <button class="btn btn-sm {{ 'btn-primary' if loop.first else 'btn-ghost' }}" type="submit">{{ etiquetas[loop.index0] }}</button>
+    </form>
+    {% endfor %}
+    {% if rol == 'admin' %}
+    <a class="btn btn-sm btn-ghost" href="/app/admin?seccion=citas&reprog={{ c.id }}&dia={{ hoy }}">Reprogramar</a>
+    <form method="post" action="/app/admin/citas/cancelar" onsubmit="return confirm('¿Cancelar cita?');">
+      <input type="hidden" name="cita_id" value="{{ c.id }}">
+      <input type="hidden" name="motivo" value="Cancelada por administrador">
+      <button class="btn btn-sm btn-danger" type="submit">Cancelar</button>
+    </form>
+    {% endif %}
+  {% elif pagada %}
+    <span class="badge badge-paid">Pagada</span>
+  {% elif c.estado.value == 'no_show' and rol != 'doctor' %}
+    <a class="btn btn-sm btn-primary" href="{{ base }}?seccion=citas&reprog={{ c.id }}&dia={{ hoy }}">Reagendar cita</a>
+  {% elif c.estado.value == 'doctor_absent' and rol != 'doctor' %}
+    <a class="btn btn-sm btn-primary" href="{{ base }}?seccion=citas&reprog={{ c.id }}&dia={{ hoy }}">Reagendar con otro doctor</a>
+  {% elif c.estado.value == 'cancelled' %}
+    <span class="badge badge-cancelled">Cancelada</span>
+  {% else %}
+    <span class="badge badge-{{ c.estado.value }}">{{ etiqueta(c.estado.value) }}</span>
+  {% endif %}
+
+  {% if rol == 'paciente' %}
+    {% if c.receta %}<a class="btn btn-sm btn-ghost" href="/app/receta/{{ c.id }}">Ver receta</a>{% endif %}
+  {% elif c.estado.value != 'cancelled' %}
+    <a class="btn btn-sm btn-ghost" href="/app/receta/{{ c.id }}">{{ 'Ver receta' if c.receta else 'Emitir receta' }}</a>
+  {% endif %}
+</div>
+{% endmacro %}

@@ -169,6 +169,8 @@ def reprogramar_cita_panel(
 
 def aplicar_resultado_cita(db: Session, cita: Cita, resultado: str) -> str | None:
     """Actualiza el desenlace de una cita (realizada, paciente tarde o doctor ausente)."""
+    if cita.estado != EstadoCita.programada:
+        return "Esta cita ya no está programada"
     if resultado == "completed":
         cita.estado = EstadoCita.completada
         if cita.pago and cita.pago.estado == EstadoPago.pendiente:
