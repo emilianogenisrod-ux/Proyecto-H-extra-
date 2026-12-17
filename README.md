@@ -1,21 +1,20 @@
 # Proyecto-H — Gestor de Citas Hospitalarias
 
-Aplicación web en **Python (FastAPI y HTML con Jinja2)** para la gestión de citas médicas hospitalarias.
+Sistema web hecho en Python (FastAPI y plantillas HTML con Jinja2) para administrar citas médicas de un hospital.
 
-## Enlace del sistema
+## Página en línea
 
-- **Abrir en línea:** https://proyecto-h.iagentek.com.mx/login
+https://proyecto-h.iagentek.com.mx/login
 
-## Nueva funcionalidad: Receta Médica (`/app/receta/{cita_id}`)
+## Función nueva del extraordinario
 
-Extensión desarrollada para permitir la emisión y consulta de recetas clínicas vinculadas directamente a cada cita médica:
+Para el extraordinario agregué un apartado nuevo de **Receta Médica**, pensado para que cada cita pueda tener su propia receta guardada dentro del sistema.
 
-- **Vista dedicada con folio único (`REC-000X`):** Muestra los datos de la consulta, médico tratante, paciente, diagnóstico clínico, medicamentos y dosis, e indicaciones adicionales.
-- **Emisión y edición por rol:** Únicamente el **Doctor** asignado a la cita o el **Administrador** pueden crear o actualizar la receta; no se permite emitir recetas en citas canceladas.
-- **Cierre rápido de consulta:** Al guardar la receta en una cita programada, el médico puede marcarla como **Realizada** en el mismo paso.
-- **Consulta para el paciente:** El **Paciente** (y **Dirección**) accede a su receta en **modo solo lectura** desde el historial de citas.
+Cuando un doctor atiende una cita (o desde la cuenta de administrador), puede entrar a la pantalla de receta de esa consulta y llenar el diagnóstico, los medicamentos y las indicaciones para el paciente. Si la cita todavía está pendiente, ahí mismo trae una casilla para marcarla como realizada al guardar. Si la cita ya fue cancelada, el sistema no deja crear la receta.
 
-## Ejecución local
+Por el lado del paciente, en su lista de citas le aparece el botón para abrir y leer su receta, pero sin opciones para modificarla. El director también puede ver las recetas en modo lectura.
+
+## Cómo correrlo en local
 
 ```powershell
 python -m venv .venv
@@ -25,4 +24,4 @@ cp .env.example .env
 uvicorn app.main:app --reload
 ```
 
-Abrir en el navegador: http://127.0.0.1:8000/login
+Después abre en tu navegador: http://127.0.0.1:8000/login
