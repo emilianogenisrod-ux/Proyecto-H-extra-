@@ -12,16 +12,16 @@
   {% block head_extra %}{% endblock %}
 </head>
 <body>
-  <div class="atmosphere no-print" aria-hidden="true"></div>
+  <div class="atmosphere" aria-hidden="true"></div>
 
-  <div class="utility-bar no-print">
+  <div class="utility-bar">
     <div class="container utility-bar__inner">
       <span class="utility-bar__item">{{ barra_superior | default('Gestor de Citas Hospitalarias') }}</span>
       <div class="utility-bar__links">{% include "partials/profile_menu.html" %}</div>
     </div>
   </div>
 
-  <header class="site-header no-print">
+  <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="{{ ruta_marca | default('/app') }}">
         <span class="brand__mark" aria-hidden="true"></span>
@@ -49,7 +49,7 @@
     </div>
   </header>
 
-  <section class="page-hero no-print">
+  <section class="page-hero">
     <div class="container page-hero__inner">
       <p class="page-hero__eyebrow">{{ hero_eyebrow | default('Gestión hospitalaria') }}</p>
       <h1 class="page-hero__title">{{ hero_titulo }}</h1>
@@ -60,7 +60,7 @@
   <div class="layout">
     <div class="container layout__grid {% if not secciones %}layout__grid--single{% endif %}">
       {% if secciones %}
-      <aside class="sidebar no-print">
+      <aside class="sidebar">
         <p class="sidebar__label">{{ sidebar_titulo | default(rol_etiqueta) }}</p>
         <ul class="sidebar__nav">
           {% for key, nombre in secciones.items() %}
@@ -75,7 +75,7 @@
 
       <main class="content">
         {% if aviso %}
-        <p class="toast no-print {{ 'error' if aviso.tipo == 'error' else 'success' }}"
+        <p class="toast {{ 'error' if aviso.tipo == 'error' else 'success' }}"
            style="position:relative;opacity:1;transform:none;margin-bottom:1rem;">
           {{ aviso.texto }}
         </p>
@@ -86,7 +86,7 @@
     </div>
   </div>
 
-  <footer class="site-footer no-print">
+  <footer class="site-footer">
     <div class="container site-footer__base">
       <span>Proyecto H · Gestor de Citas Hospitalarias</span>
     </div>

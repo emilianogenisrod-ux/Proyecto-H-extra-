@@ -9,11 +9,6 @@
       </div>
       <div class="prescription-sheet__meta">
         <span class="prescription-badge">Folio REC-{{ '%04d'|format(cita.id) }}</span>
-        {% if receta %}
-        <button type="button" class="btn btn-sm btn-primary no-print" onclick="window.print()">
-          Imprimir receta
-        </button>
-        {% endif %}
       </div>
     </header>
 
@@ -88,7 +83,7 @@
   </article>
 
   {% if puede_editar %}
-  <section class="surface no-print">
+  <section class="surface">
     <header class="surface__head">
       <h2>{{ 'Editar receta médica' if receta else 'Emitir receta médica' }}</h2>
     </header>

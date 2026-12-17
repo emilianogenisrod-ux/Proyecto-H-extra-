@@ -2429,23 +2429,3 @@ td.actions {
   gap: 0.5rem;
   font-weight: 500;
 }
-
-@media print {
-  .no-print {
-    display: none !important;
-  }
-
-  body {
-    background: #fff;
-  }
-
-  .layout {
-    padding: 0;
-  }
-
-  .prescription-sheet {
-    box-shadow: none;
-    border: 1px solid #ccc;
-    border-top: 4px solid #000;
-  }
-}
